@@ -1587,6 +1587,9 @@ const I18N = {
   skTeamApproved: { en: "Team Approved (all staff)", ta: "Team ஒப்புதல் (அனைவரும்)" },
   skMyContribution: { en: "My Contribution", ta: "என் பங்களிப்பு" },
   skTeamSize: { en: "Staff in Team split", ta: "Team பிரிப்பில் உள்ளவர்கள்" },
+  skCoverExtraTitle: { en: "Cover Work Extra Marks", ta: "Cover வேலை கூடுதல் மதிப்பெண்" },
+  skRegularKpi: { en: "Regular KPI Score (Own + Team)", ta: "வழக்கமான KPI மதிப்பெண் (Own + Team)" },
+  skCoverExtraNote: { en: "Cover Work Extra Marks are shown separately. They are NOT added to the Regular KPI Score or the Final Appraisal Score.", ta: "Cover வேலை கூடுதல் மதிப்பெண் தனியாகக் காட்டப்படும்; வழக்கமான KPI மதிப்பெண் அல்லது இறுதி Appraisal மதிப்பெண்ணுடன் சேர்க்கப்படாது." },
   skTmPeopleCnt: { en: "Participants (distinct)", ta: "பங்கேற்றவர்கள் (தனித்தனி)" },
   skTmTotal: { en: "Team work marks", ta: "Team வேலை மதிப்பெண்" },
   skTmPeople: { en: "participants", ta: "பங்கேற்றவர்கள்" },
@@ -3608,15 +3611,15 @@ function renderStaffKpi(d) {
     <div class="sk-sub">${skP(c.team.pct)} ${badge(c.team.rating)}</div>
     ${ln(T('skTeamTarget'), skN(c.team.target))}${ln(T('skTeamApproved'), skN(c.team.approvedTotal))}${ln(T('skMyContribution'), skN(c.team.myQty))}${c.team.teamMarksTotal !== undefined ? ln(T('skTmTotal'), skN(c.team.teamMarksTotal)) + ln(T('skTmPeopleCnt'), skN(c.team.participantCount, 0)) : ln(T('skTeamSize'), skN(c.team.teamSize, 0))}</div>`;
   const hasCover = c.cover.entries > 0;
-  const cover = `<div class="sk-card cover"><h4>🤝 ${T('skCardCover')}</h4>
+  const cover = `<div class="sk-card cover"><h4>🤝 ${c.total.coverExtraSeparate ? T('skCoverExtraTitle') : T('skCardCover')}</h4>
     <div class="sk-big">${skN(c.cover.earned)}<small> ${T('skEarnedMarks')}</small></div>
     <div class="sk-sub">${hasCover ? skP(c.cover.pct) : e(T('skNoCover'))}</div>
     ${hasCover ? ln(T('skCoverWf'), skN(c.cover.workflows, 0)) + ln(T('skOrigResp'), e(c.cover.owners.join(', ') || '-')) + ln(T('skActualCover'), e(c.cover.actualStaff)) + ln(T('skApproved'), skN(c.cover.approvedQty)) + ln(T('skCoverPct'), skP(c.cover.pct)) : ''}</div>`;
   const total = `<div class="sk-card total"><h4>🏆 ${T('skCardTotal')}</h4>
     <div class="sk-big">${skN(c.total.earned)}<small> / ${skN(c.total.max)}</small></div>
     <div class="sk-sub">${skP(c.total.pct)} ${badge(c.total.rating)}</div>
-    ${ln(T('skOwnEarned'), skN(c.total.own))}${ln(T('skTeamEarned'), skN(c.total.team))}${ln(T('skCoverEarned'), skN(c.total.cover))}${ln(T('skTotalEarned'), skN(c.total.earned))}${ln(T('skMaxMarks'), skN(c.total.max))}
-    <div class="sk-note">${T('skCoverNote')}</div></div>`;
+    ${c.total.coverExtraSeparate ? ln(T('skOwnEarned'), skN(c.total.own)) + ln(T('skTeamEarned'), skN(c.total.team)) + ln(T('skRegularKpi'), skN(c.total.earned)) + ln(T('skCoverExtraTitle'), skN(c.total.cover)) : ln(T('skOwnEarned'), skN(c.total.own)) + ln(T('skTeamEarned'), skN(c.total.team)) + ln(T('skCoverEarned'), skN(c.total.cover)) + ln(T('skTotalEarned'), skN(c.total.earned))}${ln(T('skMaxMarks'), skN(c.total.max))}
+    <div class="sk-note">${c.total.coverExtraSeparate ? T('skCoverExtraNote') : T('skCoverNote')}</div></div>`;
   document.getElementById('skCards').innerHTML = own + team + cover + total;
   skRenderTable(d);
   skDrawCharts(d);
